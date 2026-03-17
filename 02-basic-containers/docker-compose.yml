@@ -1,0 +1,14 @@
+services:
+  postgres:
+    image: postgres:15
+    container_name: postgres-limited
+    deploy:
+      resources:
+        limits:
+          memory: 16M
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: secret
+      POSTGRES_DB: test
+    ports:
+      - "5432:5432"
