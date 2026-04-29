@@ -1,10 +1,13 @@
 # Basic Containers
 
-docker pull redis
-docker run --name redis-1 -d redis
-docker run --name redis-2 -d redis
-docker run --name redis-3 -d redis
+docker pull redis:7-alpine
+docker run --name redis-1 -d redis:7-alpine
+docker run --name redis-2 -d redis:7-alpine
+docker run --name redis-3 -d redis:7-alpine
 docker ps
-docker stop <hash>
-docker start <hash>
-docker exec -it <hash> bash
+docker stop redis-1
+docker start redis-1
+docker exec -it redis-1 redis-cli ping
+docker compose up -d
+docker stats postgres-limited
+docker compose down

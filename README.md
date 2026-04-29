@@ -1,5 +1,7 @@
 # Cloud Computing Practices
 
+Набор учебных практик по контейнерам, CI/CD, gRPC, идемпотентности и Kafka. Каждая папка является отдельной практикой со своим запуском и проверкой.
+
 | #   | Практика                                                              | Описание                          |
 | --- | --------------------------------------------------------------------- | --------------------------------- |
 | 01  | [background-replication](./01-background-replication)                 | ETL-пайплайн PostgreSQL → MongoDB |
@@ -13,3 +15,14 @@
 | 09  | [intro](./09-intro)                                                   | Введение                          |
 | 10  | [kafka-basic](./10-kafka-basic)                                       | Kafka                             |
 | 11  | [kafka-scaling](./11-kafka-scaling)                                   | Масштабирование Kafka             |
+
+## Быстрые проверки
+
+```bash
+cd 05-github-actions-auto-tests && mvn test
+cd ../08-idempotency-key && python -m unittest -v test_app.py
+cd ../09-intro && python -m unittest -v test_main.py
+cd ../11-kafka-scaling && python -m unittest -v test_producer.py
+```
+
+Docker-практики проверяются через `docker build` или `docker compose up` внутри соответствующих папок. Для Python-практик с внешними сервисами сначала установите зависимости из локального `requirements.txt`.

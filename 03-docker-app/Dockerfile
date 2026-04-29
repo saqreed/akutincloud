@@ -1,10 +1,12 @@
-FROM gradle:8.4.0-jdk17 AS build
+FROM maven:3.9.9-eclipse-temurin-17 AS build
 WORKDIR /app
-COPY . .
-RUN gradle build
+COPY pom.xml .
+RUN mvn --batch-mode dependency:go-offline
+COPY src ./src
+RUN mvn --batch-mode package
 
-FROM eclipse-temurin:17-jre
+FROM eclipse-temurin:17-jre-alpine
 WORKDIR /app
-COPY --from=build /app/build/libs/*.jar app.jar
+COPY --from=build /app/target/*.jar app.jar
 EXPOSE 8080
-CMD ["java", "-jar", "app.jar"]
+ENTRYPOINT ["java", "-jar", "app.jar"]

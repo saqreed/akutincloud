@@ -2,10 +2,13 @@ services:
   postgres:
     image: postgres:15
     container_name: postgres-limited
+    mem_limit: 256m
+    cpus: 0.50
     deploy:
       resources:
         limits:
-          memory: 16M
+          memory: 256M
+          cpus: "0.50"
     environment:
       POSTGRES_USER: admin
       POSTGRES_PASSWORD: secret
