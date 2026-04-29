@@ -32,6 +32,8 @@ Docker-практики проверяются через `docker build` или 
 Корневые workflow-файлы находятся в `.github/workflows`:
 
 - `practices-ci.yml` запускает Maven-тесты, Python unit tests, проверку Docker Compose файлов и сборку Dockerfile практик 03 и 04.
-- `pages.yml` деплоит статическую страницу из `06-github-actions-to-github-pages` в GitHub Pages.
+- `pages.yml` публикует статическую страницу из `06-github-actions-to-github-pages` в ветку `gh-pages`.
 
 Workflow-файлы внутри отдельных практик оставлены как учебные примеры, но GitHub запускает только workflows из корневой папки `.github/workflows`.
+
+Для отображения сайта в GitHub Pages включите Pages в настройках репозитория и выберите источник `Deploy from a branch`, ветку `gh-pages`, папку `/`.
