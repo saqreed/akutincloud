@@ -26,3 +26,12 @@ cd ../11-kafka-scaling && python -m unittest -v test_producer.py
 ```
 
 Docker-практики проверяются через `docker build` или `docker compose up` внутри соответствующих папок. Для Python-практик с внешними сервисами сначала установите зависимости из локального `requirements.txt`.
+
+## GitHub Actions
+
+Корневые workflow-файлы находятся в `.github/workflows`:
+
+- `practices-ci.yml` запускает Maven-тесты, Python unit tests, проверку Docker Compose файлов и сборку Dockerfile практик 03 и 04.
+- `pages.yml` деплоит статическую страницу из `06-github-actions-to-github-pages` в GitHub Pages.
+
+Workflow-файлы внутри отдельных практик оставлены как учебные примеры, но GitHub запускает только workflows из корневой папки `.github/workflows`.

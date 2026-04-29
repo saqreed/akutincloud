@@ -1,0 +1,93 @@
+name: Practices CI
+
+on:
+  push:
+    branches: [ master ]
+  pull_request:
+    branches: [ master ]
+  workflow_dispatch:
+
+jobs:
+  java-tests:
+    name: Java tests (${{ matrix.project }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        project:
+          - 03-docker-app
+          - 05-github-actions-auto-tests
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: maven
+          cache-dependency-path: ${{ matrix.project }}/pom.xml
+
+      - name: Run Maven tests
+        working-directory: ${{ matrix.project }}
+        run: mvn --batch-mode test
+
+  python-tests:
+    name: Python tests
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Flask practice dependencies
+        run: python -m pip install -r 08-idempotency-key/requirements.txt
+
+      - name: Run idempotency tests
+        working-directory: 08-idempotency-key
+        run: python -m unittest -v test_app.py
+
+      - name: Run intro tests
+        working-directory: 09-intro
+        run: python -m unittest -v test_main.py
+
+      - name: Run Kafka producer tests
+        working-directory: 11-kafka-scaling
+        run: python -m unittest -v test_producer.py
+
+      - name: Compile Python scripts
+        run: >
+          python -m py_compile
+          01-background-replication/data_generator.py
+          01-background-replication/replicate.py
+          07-grpc-basic/client.py
+          07-grpc-basic/server.py
+          08-idempotency-key/app.py
+          09-intro/main.py
+          11-kafka-scaling/producer.py
+          11-kafka-scaling/consumer.py
+
+  docker-checks:
+    name: Docker checks
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate Docker Compose files
+        run: |
+          docker compose -f 01-background-replication/docker-compose.yml config
+          docker compose -f 02-basic-containers/docker-compose.yml config
+          docker compose -f 10-kafka-basic/docker-compose.yml config
+          docker compose -f 11-kafka-scaling/docker-compose.yml config
+
+      - name: Build Spring Boot Docker image
+        run: docker build -t akutincloud-practice-03 ./03-docker-app
+
+      - name: Build Nginx Docker image
+        run: docker build -t akutincloud-practice-04 ./04-docker-nginx

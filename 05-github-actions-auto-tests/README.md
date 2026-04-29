@@ -2,6 +2,8 @@
 
 Spring Boot приложение содержит endpoint `/api/hello`, а GitHub Actions запускает Maven-тесты при push и pull request.
 
+В этом каталоге workflow оставлен как учебный пример. Реальная интеграция репозитория с GitHub Actions находится в корневом `.github/workflows/practices-ci.yml`.
+
 ## Локальная проверка
 
 ```bash
