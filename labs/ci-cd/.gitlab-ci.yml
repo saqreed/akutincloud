@@ -1,0 +1,112 @@
+stages:
+  - build
+  - lint
+  - test
+  - docker_build
+  - docker_push
+
+variables:
+  PIP_CACHE_DIR: "$CI_PROJECT_DIR/.cache/pip"
+  DOCKER_IMAGE_NAME: "$CI_PROJECT_NAME"
+  DOCKER_TAG: "$CI_COMMIT_SHORT_SHA"
+
+cache:
+  paths:
+    - .cache/pip
+
+# Stage 1: Build - проверяем что приложение собирается
+build_job:
+  stage: build
+  image: python:3.11-slim
+  script:
+    - echo "Installing dependencies..."
+    - pip install --no-cache-dir -r requirements.txt
+    - echo "Build successful!"
+  only:
+    - merge_requests
+    - main
+    - develop
+
+# Stage 2: Lint - запускаем линтер
+lint_job:
+  stage: lint
+  image: python:3.11-slim
+  script:
+    - pip install flake8
+    - echo "Running flake8 linter..."
+    - flake8 --config=.flake8 app.py test_app.py
+    - echo "Linting passed!"
+  only:
+    - merge_requests
+    - main
+    - develop
+
+# Stage 3: Test + Coverage - запускаем тесты и проверяем покрытие
+test_job:
+  stage: test
+  image: python:3.11-slim
+  script:
+    - pip install -r requirements.txt
+    - echo "Running tests with coverage..."
+    - pytest --cov=app --cov-report=term --cov-report=html --cov-fail-under=50 -v
+    - echo "Tests passed with required coverage!"
+  coverage: '/TOTAL.+ ([0-9]+%)$/'  # Парсинг процента из вывода
+  artifacts:
+    paths:
+      - htmlcov/
+    reports:
+      coverage_report:
+        coverage_format: cobertura
+        path: htmlcov/coverage.xml
+    expire_in: 1 week
+  only:
+    - merge_requests
+    - main
+    - develop
+
+# Stage 4: Docker Build - собираем Docker образ
+docker_build_job:
+  stage: docker_build
+  image: docker:latest
+  services:
+    - docker:dind
+  variables:
+    DOCKER_DRIVER: overlay2
+    DOCKER_TLS_CERTDIR: "/certs"
+  script:
+    - echo "Building Docker image..."
+    - docker build -t $DOCKER_IMAGE_NAME:$DOCKER_TAG .
+    - docker tag $DOCKER_IMAGE_NAME:$DOCKER_TAG $DOCKER_IMAGE_NAME:latest
+    - echo "Docker image built successfully!"
+    - echo "Image: $DOCKER_IMAGE_NAME:$DOCKER_TAG"
+    - docker images | grep $DOCKER_IMAGE_NAME
+  only:
+    - merge_requests
+    - main
+    - develop
+
+# Stage 5: Docker Push - пушим образ в Docker Hub
+docker_push_job:
+  stage: docker_push
+  image: docker:latest
+  services:
+    - docker:dind
+  variables:
+    DOCKER_DRIVER: overlay2
+    DOCKER_TLS_CERTDIR: "/certs"
+  before_script:
+    - echo "$DOCKER_HUB_PASSWORD" | docker login -u "$DOCKER_HUB_USERNAME" --password-stdin
+  script:
+    - echo "Tagging image for Docker Hub..."
+    - docker build -t $DOCKER_IMAGE_NAME:$DOCKER_TAG .
+    - docker tag $DOCKER_IMAGE_NAME:$DOCKER_TAG $DOCKER_HUB_USERNAME/$DOCKER_IMAGE_NAME:$DOCKER_TAG
+    - docker tag $DOCKER_IMAGE_NAME:$DOCKER_TAG $DOCKER_HUB_USERNAME/$DOCKER_IMAGE_NAME:latest
+    - echo "Pushing to Docker Hub..."
+    - docker push $DOCKER_HUB_USERNAME/$DOCKER_IMAGE_NAME:$DOCKER_TAG
+    - docker push $DOCKER_HUB_USERNAME/$DOCKER_IMAGE_NAME:latest
+    - echo "Image pushed successfully!"
+    - echo "Tags: $DOCKER_HUB_USERNAME/$DOCKER_IMAGE_NAME:$DOCKER_TAG, $DOCKER_HUB_USERNAME/$DOCKER_IMAGE_NAME:latest"
+  only:
+    - merge_requests
+    - main
+  when: on_success  # Только если предыдущие job прошли успешно

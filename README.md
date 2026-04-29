@@ -16,6 +16,15 @@
 | 10  | [kafka-basic](./10-kafka-basic)                                       | Kafka                             |
 | 11  | [kafka-scaling](./11-kafka-scaling)                                   | Масштабирование Kafka             |
 
+## Экзаменационные лабораторные
+
+Для сдачи очного формата подготовлен комплект из 4 лабораторных работ:
+
+- [Docker](./labs/docker/solution) - контейнеризированный FastAPI-сервис задач с PostgreSQL.
+- [CI/CD](./labs/ci-cd) - Flask-приложение с тестами, покрытием, lint и Docker-сборкой.
+- [Kafka](./labs/kafka/solution) - два микросервиса с Kafka, PostgreSQL и отчетами по оценкам.
+- [Circuit Breaker](./labs/circuit-breaker/solution) - HTTP-клиент с независимыми circuit breaker для двух интеграций.
+
 ## Быстрые проверки
 
 ```bash
@@ -33,6 +42,7 @@ Docker-практики проверяются через `docker build` или 
 
 - `practices-ci.yml` запускает Maven-тесты, Python unit tests, проверку Docker Compose файлов и сборку Dockerfile практик 03 и 04.
 - `pages.yml` публикует статическую страницу из `06-github-actions-to-github-pages` в ветку `gh-pages`.
+- `labs-exam-ci.yml` проверяет выбранные экзаменационные лабораторные: CI/CD, Docker, Kafka и Circuit Breaker.
 
 Workflow-файлы внутри отдельных практик оставлены как учебные примеры, но GitHub запускает только workflows из корневой папки `.github/workflows`.
 

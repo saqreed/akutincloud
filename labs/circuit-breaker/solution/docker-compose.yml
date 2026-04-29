@@ -1,0 +1,39 @@
+services:
+  client:
+    build:
+      context: .
+      dockerfile: client/Dockerfile
+    environment:
+      PRIMARY_URL: http://primary-server:8001
+      SECONDARY_URL: http://secondary-server:8001
+    ports:
+      - "8000:8000"
+    depends_on:
+      - primary-server
+      - secondary-server
+    networks:
+      - circuit-network
+
+  primary-server:
+    build:
+      context: .
+      dockerfile: server/Dockerfile
+    environment:
+      SERVICE_NAME: primary
+      FAIL_EVERY: 3
+    networks:
+      - circuit-network
+
+  secondary-server:
+    build:
+      context: .
+      dockerfile: server/Dockerfile
+    environment:
+      SERVICE_NAME: secondary
+      FAIL_EVERY: 0
+    networks:
+      - circuit-network
+
+networks:
+  circuit-network:
+    driver: bridge

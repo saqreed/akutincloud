@@ -1,0 +1,31 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+.venv/
+venv/
+env/
+
+# Java/Kotlin
+target/
+build/
+.gradle/
+bin/
+
+# Node
+node_modules/
+dist/
+
+# IDE/OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Local lab data
+.env
+.env.local
+pgdata/
+*.log
