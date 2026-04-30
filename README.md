@@ -25,6 +25,8 @@
 - [Kafka](./labs/kafka/solution) - два микросервиса с Kafka, PostgreSQL и отчетами по оценкам.
 - [Circuit Breaker](./labs/circuit-breaker/solution) - HTTP-клиент с независимыми circuit breaker для двух интеграций.
 
+Подробная документация и конспект для защиты: [labs/EXAM_GUIDE.md](./labs/EXAM_GUIDE.md).
+
 ## Быстрые проверки
 
 ```bash
